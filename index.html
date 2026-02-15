@@ -231,32 +231,40 @@ function draw() {
     const sensitivity = parseFloat(sensitivitySlider.value);
 
     const step = Math.floor(dataArray.length / bars);
-    const barWidth = canvas.width / bars;
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = Math.min(centerX, centerY) / 3;
 
     for (let i = 0; i < bars; i++) {
         const value = dataArray[i * step] * sensitivity;
-        const height = (value / 255) * canvas.height;
+        const barLength = (value / 255) * (Math.min(centerX, centerY) - radius);
 
-        const x = i * barWidth;
-        const y = canvas.height - height;
-        const width = barWidth - 4;
-        const radius = width / 2;
+        const angle = (i / bars) * Math.PI * 2;
+
+        const x1 = centerX + Math.cos(angle) * radius;
+        const y1 = centerY + Math.sin(angle) * radius;
+        const x2 = centerX + Math.cos(angle) * (radius + barLength);
+        const y2 = centerY + Math.sin(angle) * (radius + barLength);
 
         ctx.shadowBlur = 10;
         ctx.shadowColor = glowColorInput.value;
 
-        const gradient = ctx.createLinearGradient(0, y, 0, canvas.height);
+        const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
         gradient.addColorStop(0, color1Input.value);
         gradient.addColorStop(1, color2Input.value);
 
-        ctx.fillStyle = gradient;
-
-        roundRect(ctx, x, y, width, height, radius);
-        ctx.fill();
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
     }
 
     ctx.shadowBlur = 0;
 }
+
 
 function roundRect(ctx, x, y, width, height, radius) {
     ctx.beginPath();
